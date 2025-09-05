@@ -1,85 +1,59 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'favorite_screen.dart';
-import 'home_screen.dart';
-import 'recycle_bin_screen.dart';
+import 'core/router/app_router.dart';
+import 'firebase_options.dart';
 
-// الدالة الرئيسية لتشغيل التطبيق
-void main() {
-  runApp(const MyApp());
+/// نقطة دخول التطبيق الرئيسية
+/// تهيئة Firebase وتشغيل التطبيق مع Riverpod
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized(); // تهيئة Flutter
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  ); // تهيئة Firebase
+  runApp(const ProviderScope(child: MyApp())); // تشغيل التطبيق مع Riverpod
 }
 
-// الكلاس الرئيسي للتطبيق
-class MyApp extends StatelessWidget {
+/// التطبيق الرئيسي
+/// يحتوي على إعدادات التطبيق والثيم والتنقل
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
-  // دالة بناء واجهة التطبيق الرئيسية
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'تطبيق الملاحظات', // عنوان التطبيق
+  Widget build(BuildContext context, WidgetRef ref) {
+    // الحصول على موجه التنقل من مزود الحالة
+    final router = ref.watch(routerProvider);
+
+    return MaterialApp.router(
+      title: 'E-Commerce App', // عنوان التطبيق
       theme: ThemeData(
-        // إعدادات الألوان والثيم
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true, // استخدام Material Design 3
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.blue,
+        ), // نظام الألوان
+        useMaterial3: true, // استخدام Material 3
+        appBarTheme: const AppBarTheme(
+          centerTitle: true,
+          elevation: 0,
+        ), // ثيم شريط التطبيق
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          // ثيم الأزرار المرتفعة
+          style: ElevatedButton.styleFrom(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+        cardTheme: CardThemeData(
+          // ثيم البطاقات
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
       ),
-      home: const MainScreen(), // الشاشة الرئيسية
+      routerConfig: router, // إعدادات التنقل
       debugShowCheckedModeBanner: false, // إخفاء شعار التطوير
-    );
-  }
-}
-
-// الشاشة الرئيسية التي تحتوي على التابز
-class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
-
-  @override
-  State<MainScreen> createState() => _MainScreenState();
-}
-
-// حالة الشاشة الرئيسية
-class _MainScreenState extends State<MainScreen> {
-  int _currentIndex = 0; // فهرس التاب الحالي
-
-  // قائمة الشاشات المختلفة
-  final List<Widget> _screens = [
-    const HomeScreen(), // شاشة الملاحظات الرئيسية
-    const FavoriteScreen(), // شاشة الملاحظات المفضلة
-    const RecycleBinScreen(), // شاشة سلة المهملات
-  ];
-
-  // دالة بناء واجهة الشاشة الرئيسية
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      // الشاشة المحددة حسب التاب المختار
-      body: _screens[_currentIndex],
-      // شريط التنقل السفلي
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex, // التاب النشط حالياً
-        onTap: (index) {
-          // دالة تغيير التاب عند النقر عليه
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        type: BottomNavigationBarType.fixed, // نوع شريط التنقل
-        items: const [
-          // عناصر شريط التنقل
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home), // أيقونة المنزل
-            label: 'الرئيسية', // نص التاب
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.favorite), // أيقونة المفضلة
-            label: 'المفضلة', // نص التاب
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.delete), // أيقونة الحذف
-            label: 'سلة المهملات', // نص التاب
-          ),
-        ],
-      ),
     );
   }
 }
